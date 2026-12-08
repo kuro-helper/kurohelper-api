@@ -23,7 +23,7 @@ import (
 	"kurohelperservice/provider/erogs"
 )
 
-func init() {
+func initEnvironment() {
 	if err := godotenv.Load(); err != nil {
 		slog.Error(".env file load error", "err", err)
 		os.Exit(1)
@@ -72,6 +72,8 @@ func init() {
 }
 
 func main() {
+	initEnvironment()
+
 	config := kurohelperdb.Config{
 		DBHost:     os.Getenv("DB_HOST"),
 		DBOwner:    os.Getenv("DB_OWNER"),
