@@ -1,0 +1,31 @@
+package session
+
+import (
+	"reflect"
+	"testing"
+	"time"
+
+	"kurohelperservice/db"
+)
+
+func TestNewUser(t *testing.T) {
+	discordID := "123456789012345678"
+	empty := ""
+	created := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
+	updated := created.Add(time.Hour)
+	for _, tc := range []struct {
+		name   string
+		id     *string
+		wantID string
+	}{
+		{"nil discord", nil, ""}, {"empty discord", &empty, ""}, {"discord", &discordID, discordID},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			input := db.User{ID: 7, Name: "暱稱", DiscordID: tc.id, Avatar: "avatar", Description: "簡介", Role: db.UserRoleOwner, CreatedAt: created, UpdatedAt: updated}
+			want := User{ID: 7, UserName: "account", NickName: "暱稱", DiscordID: tc.wantID, Avatar: "avatar", Description: "簡介", Role: db.UserRoleOwner, CreatedAt: created, UpdatedAt: updated}
+			if got := NewUser(input, "account"); !reflect.DeepEqual(got, want) {
+				t.Fatalf("got %#v, want %#v", got, want)
+			}
+		})
+	}
+}
