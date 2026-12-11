@@ -2,10 +2,38 @@ package handler
 
 import (
 	"encoding/json"
+	"kurohelper-api/dto"
 	"kurohelperservice/db"
+	"kurohelperservice/usecase/usergameplan"
 	"testing"
 	"time"
 )
+
+func TestToPlanInputs(t *testing.T) {
+	start, end, invalid := "2026-12-11", "2026-12-31", "2026-02-30"
+	inputs, err := toPlanInputs([]dto.UserGamePlanChange{
+		{Mode: "create", GameErogsID: 4, PlannedStartDate: &start, PlannedEndDate: &end, SortOrder: 2, Note: "備註"},
+		{Mode: "update", ID: 8},
+		{Mode: "delete", ID: 9, PlannedStartDate: &invalid},
+	})
+	if err != nil || len(inputs) != 3 {
+		t.Fatalf("inputs = %#v, err = %v", inputs, err)
+	}
+	if inputs[0].Mode != usergameplan.PlanModeCreate || inputs[0].GameErogsID != 4 || inputs[0].PlannedStartDate.Format(time.DateOnly) != start || inputs[0].PlannedEndDate.Format(time.DateOnly) != end || inputs[0].SortOrder != 2 || inputs[0].Note != "備註" {
+		t.Fatalf("unexpected create: %#v", inputs[0])
+	}
+	if inputs[1].ID != 8 || inputs[1].PlannedStartDate != nil || inputs[1].PlannedEndDate != nil {
+		t.Fatalf("unexpected update: %#v", inputs[1])
+	}
+	if inputs[2].Mode != usergameplan.PlanModeDelete || inputs[2].ID != 9 || inputs[2].PlannedStartDate != nil {
+		t.Fatalf("unexpected delete: %#v", inputs[2])
+	}
+	for _, value := range []string{"2026-02-30", "2026-12-11T00:00:00Z", ""} {
+		if _, err := toPlanInputs([]dto.UserGamePlanChange{{Mode: "create", PlannedStartDate: &value}}); err == nil {
+			t.Errorf("accepted invalid date %q", value)
+		}
+	}
+}
 
 func TestToPlanDateResponse(t *testing.T) {
 	if toPlanDateResponse(nil) != nil {

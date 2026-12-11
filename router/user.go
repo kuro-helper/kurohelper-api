@@ -14,6 +14,9 @@ func UserRouter(apiGroup fiber.Router) {
 	userDataGroup.Get("/:id/plans", middlware.TokenAuth(false), func(c fiber.Ctx) error {
 		return handler.GetUserGamePlansHandler(c)
 	})
+	userDataGroup.Post("/:id/plans", middlware.TokenAuth(true), middlware.SessionAuth(), func(c fiber.Ctx) error {
+		return handler.ApplyUserGamePlansHandler(c)
+	})
 
 	// 獲取所有存在的User
 	userDataGroup.Get("/", middlware.TokenAuth(false), func(c fiber.Ctx) error {
